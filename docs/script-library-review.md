@@ -1,0 +1,26 @@
+# Script Library review notes
+
+## Candidate
+Combined daily records, version 0.1.0. Source: scripts/combined-records.js.
+
+## Function
+Reads the complete native in-a-day scavenging and plunder rankings on the current world, matches player IDs and ranks their sum. Each component is a personal best from potentially different dates. It performs no game actions.
+
+## Review questions
+- Confirm that reading multiple ranking pages after one explicit Load click is accepted under the market rules and Beta zz1 submission requirements.
+- Confirm appropriate request spacing and pagination bounds; the public EN rules do not provide a numeric allowed request rate.
+- Confirm the approved route for live compatibility testing before distribution.
+
+## Security and operation
+No third-party requests or external runtime dependencies. Requests are same-origin ranking reads. No automatic reload or response to account events. Failures or cancellation prevent publishing a partial ranking. The script is readable and configuration does not require code edits.
+
+Original game HTML is private development input and excluded from version control. Test data uses synthetic records. No Script Library approval is claimed.
+
+## Sources checked 2026-12-02
+- https://www.tribalwars.net/en-dk/page/rules
+- https://support.innogames.com/kb/TribalWars/en_DK/6023
+
+The complete submission guidelines are available inside Beta zz1 and were not accessed in this build.
+
+## Current loading limits
+The current implementation uses one request at a time, waits 300 ms between requests, aborts an individual request after 20 seconds, and stops after 10,000 pages per category (at most 20,000 ranking requests per run). These are implementation bounds, not team-approved limits. Output shows 100 players per page. Repeated player IDs across pages stop loading rather than presenting an inaccurate ranking.

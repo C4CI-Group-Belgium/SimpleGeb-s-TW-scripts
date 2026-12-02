@@ -1,0 +1,4 @@
+node_modules/
+*.html
+*_files/
+!tests/fixtures/*.html
