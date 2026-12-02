@@ -283,3 +283,33 @@ test('known category mismatch remains fatal during structurally unsupported disc
  }}),/category/i);
  assert.equal(progress.some(p=>p.phase==='load'),false);
 });
+
+test('unsupported forward navigation on an empty count probe keeps totals unknown and collection working',async()=>{
+ const data={scavenge:Array.from({length:8},(_,i)=>[String(i+1),String(100-i)]),loot_res:[],loot_vil:[]};
+ const server=rankingServer(data),progress=[];
+ const result=await source.loadRankings({url:base,parseHTML:doc,delay:0,onProgress:p=>progress.push(p),fetch:async(url,opts)=>{
+  const u=new URL(url),offset=Number(u.searchParams.get('offset'));
+  if(u.searchParams.get('type')==='scavenge' && offset===8) {
+   const html=page([],10,'scavenge',offset).replace('</table>','<tr><td colspan="5">No records at this offset</td></tr></table>');
+   return {ok:true,url,text:async()=>html};
+  }
+  return server.fetch(url,opts);
+ }});
+ assert.equal(result.length,8);
+ const collection=progress.filter(p=>p.phase==='load' && p.type==='scavenge');
+ assert.equal(collection[0].totalPages,null);
+ assert.equal(collection.at(-1).totalPages,4);
+});
+test('collection pagination gaps remain fatal and expose numeric context without account data',()=>{
+ let failure;
+ try {source.parsePage(doc(page([['1','100']],50)),base,'scavenge');} catch(error) {failure=error;}
+ assert.ok(failure);
+ assert.equal(failure.code,'UNSUPPORTED_RANKING_PAGINATION');
+ assert.match(failure.message,/category=scavenge/);
+ assert.match(failure.message,/phase=ranking-page/);
+ assert.match(failure.message,/requested offset=0/);
+ assert.match(failure.message,/returned offset=0/);
+ assert.match(failure.message,/rows=1/);
+ assert.match(failure.message,/next offset=50/);
+ assert.doesNotMatch(failure.message,/village=|Player 1|https:/);
+});

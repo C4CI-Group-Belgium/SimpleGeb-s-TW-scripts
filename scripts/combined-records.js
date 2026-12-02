@@ -1,4 +1,4 @@
-/* Simple Geb — Combined daily records v0.3.0
+/* Simple Geb — Combined daily records v0.3.1
  * Script Library review candidate. No third-party requests or automatic game actions.
  * Records may have been achieved on different dates; this is not one day's income.
  */
@@ -69,7 +69,10 @@
             if (raw && /^\d+$/.test(raw) && Number(raw) > navigationOffset) candidates.push(Number(raw));
         }
         const nextOffset = candidates.length ? Math.min(...candidates) : null;
-        if (nextOffset !== null && nextOffset !== navigationOffset + rows.length) throw new Error('Unsupported pagination gap; no complete ranking can be produced.');
+        if (nextOffset !== null && nextOffset !== navigationOffset + rows.length) {
+            const error=new Error(`Unsupported pagination gap [category=${type}; phase=${probe ? 'count-probe' : 'ranking-page'}; requested offset=${offset}; returned offset=${actualOffset === null ? 'unknown' : actualOffset}; rows=${rows.length}; next offset=${nextOffset}]; no complete ranking can be produced.`);
+            error.code='UNSUPPORTED_RANKING_PAGINATION';throw error;
+        }
         return {rows, ordinal, actualOffset, next: nextOffset === null ? null : gameURL(base, {screen:'ranking', mode:'in_a_day', type, offset:nextOffset})};
     }
     function combine(scavenge, loot, villages = []) {
@@ -132,7 +135,12 @@
             aborted(signal);
             let parsed;
             try {parsed=parsePage(parseHTML(html),next,state.type,probe);}
-            catch(error) {if(probe && error.code === 'UNSUPPORTED_RANKING_LAYOUT') return {unsupported:true};throw error;}
+            catch(error) {
+                // Optional count probes may encounter unsupported navigation beyond the real list.
+                // Keep the denominator unknown; ordinary collection errors remain fatal.
+                if(probe && ['UNSUPPORTED_RANKING_LAYOUT','UNSUPPORTED_RANKING_PAGINATION'].includes(error.code)) return {unsupported:true};
+                throw error;
+            }
             // Never cache a clamped/ignored-offset response under the requested offset.
             if(!probe || parsed.ordinal && parsed.actualOffset === offset) state.cache.set(offset,parsed);
             return parsed;
