@@ -79,3 +79,98 @@ test('rejects a response displaying a different ranking category',()=>{
 test('rejects pagination gaps instead of claiming complete results',()=>{
  assert.throws(()=>source.parsePage(doc(page([['1','100']],50)),base,'scavenge'),/pagination/i);
 });
+
+async function loadedUI(rows, {lootRows=rows, player, transformHTML=html=>html}={}) {
+ const dom=new JSDOM('<div id="content_value"></div>',{url:base,runScripts:'outside-only'});
+ if(player) dom.window.game_data={player};
+ let requests=0;
+ dom.window.fetch=async(url)=>{
+  requests++; const type=new URL(url).searchParams.get('type');
+  return {ok:true,url,text:async()=>transformHTML(page(type==='scavenge'?rows:lootRows,'',type))};
+ };
+ dom.window.eval(fs.readFileSync('scripts/combined-records.js','utf8'));
+ const panel=dom.window.document.getElementById('sg-combined-records');
+ panel.querySelector('[data-action="load"]').click();
+ const deadline=Date.now()+2000;
+ while(!panel.textContent.includes('Complete:') && Date.now()<deadline) await new Promise(resolve=>setTimeout(resolve,20));
+ assert.match(panel.textContent,/Complete:/);
+ return {dom,panel,requests:()=>requests};
+}
+function change(window,field,value) {field.value=value;field.dispatchEvent(new window.Event('change'));}
+test('current player and same tribe retain native row highlighting and safe cosmetic names',async()=>{
+ const html=page([['1','100'],['2','80']]).replace('>Player 2</a>',' class="cosmetic-name cosmetic-name-blue unrelated" onclick="bad()">Player 2</a>');
+ const parsed=source.parsePage(doc(html),base,'scavenge');
+ assert.deepEqual(parsed.rows[1].classes,['cosmetic-name','cosmetic-name-blue']);
+ const {dom,panel}=await loadedUI([['1','100'],['2','80']],{player:{id:1,ally:5},transformHTML:html=>html.replace('>Player 2</a>',' class="cosmetic-name cosmetic-name-blue unrelated" onclick="bad()">Player 2</a>')});
+ try {
+  const rows=panel.querySelectorAll('tbody tr');
+  assert.ok(rows[0].classList.contains('lit'));
+  assert.ok(rows[1].classList.contains('lit2'));
+  assert.ok([...rows[0].cells].every(cell=>cell.classList.contains('lit-item')));
+  assert.ok(rows[0].cells[1].classList.contains('nowrap'));
+  const name=rows[1].cells[1].querySelector('a');
+  assert.ok(name.classList.contains('cosmetic-name-blue'));assert.equal(name.classList.contains('unrelated'),false);assert.equal(name.hasAttribute('onclick'),false);
+ } finally {dom.window.close();}
+});
+test('missing tribe identity does not highlight unrelated players',async()=>{
+ const {dom,panel}=await loadedUI([['1','100'],['2','80']],{player:{id:9,ally:'0'}});
+ try { assert.equal(panel.querySelectorAll('tr.lit, tr.lit2').length,0); }
+ finally {dom.window.close();}
+});
+test('25 players default, page jumps and size changes navigate locally with input validation',async()=>{
+ const input=Array.from({length:61},(_,i)=>[String(i+1),String(1000-i)]);
+ const {dom,panel,requests}=await loadedUI(input);
+ try {
+  const tableRows=()=>panel.querySelectorAll('tbody tr');
+  assert.equal(tableRows().length,25);
+  assert.deepEqual([...panel.querySelectorAll('thead th')].map(th=>th.textContent),['Rank','Player','Tribe','Combined total','Scavenged record','Date','Plundered record','Date']);
+  assert.ok(panel.querySelector('[data-action="previous"]').disabled);
+  assert.equal(panel.querySelector('[data-field="page-size"]').value,'25');
+  let jump=panel.querySelector('[data-field="page-number"]');
+  jump.value='3'; panel.querySelector('[data-action="go"]').click();
+  assert.equal(tableRows().length,11); assert.equal(tableRows()[0].cells[0].textContent,'51');
+  assert.ok(panel.querySelector('[data-action="next"]').disabled);
+  for(const invalid of ['0','4','1.5','']) {
+   jump=panel.querySelector('[data-field="page-number"]');jump.value=invalid;
+   panel.querySelector('[data-action="go"]').click();
+   assert.equal(tableRows()[0].cells[0].textContent,'51');
+   assert.match(panel.querySelector('[data-role="page-error"]').textContent,/whole|valid|between/i);
+  }
+  panel.querySelector('[data-action="previous"]').click();
+  assert.equal(tableRows()[0].cells[0].textContent,'26');
+  change(dom.window,panel.querySelector('[data-field="page-size"]'),'50');
+  assert.equal(tableRows().length,50);assert.equal(tableRows()[0].cells[0].textContent,'1');
+  assert.equal(panel.querySelector('[data-field="page-number"]').value,'1');
+  panel.querySelector('[data-action="next"]').click();
+  assert.equal(tableRows().length,11);
+  change(dom.window,panel.querySelector('[data-field="page-size"]'),'250');
+  assert.equal(tableRows().length,61);
+  assert.equal(requests(),2);
+ } finally {dom.window.close();}
+});
+test('scavenged and total percentages use global column leaders across output pages',async()=>{
+ const input=Array.from({length:30},(_,i)=>[String(i+1),String(100-i)]);
+ const loot=input.map(([id])=>[id,id==='30'?'10000':'0']);
+ const {dom,panel}=await loadedUI(input,{lootRows:loot});
+ try {
+  let first=panel.querySelector('tbody tr');
+  assert.match(first.cells[4].textContent,/\(71%\)/);
+  assert.match(first.cells[3].textContent,/\(100%\)/);
+  const playerOne=[...panel.querySelectorAll('tbody tr')].find(row=>row.cells[1].textContent==='Player 1');
+  assert.match(playerOne.cells[4].textContent,/\(100%\)/);
+  assert.match(playerOne.cells[3].textContent,/\(0\.99%\)/);
+  panel.querySelector('[data-action="next"]').click();
+  first=panel.querySelector('tbody tr');
+  assert.match(first.cells[4].textContent,/\(76%\)/);
+  assert.equal(panel.querySelector('[data-field="page-number"]').value,'2');
+ } finally {dom.window.close();}
+});
+test('leader ties show 100 percent and zero column has an undefined percentage',async()=>{
+ const {dom,panel}=await loadedUI([['1','0'],['2','0']],{lootRows:[['1','10'],['2','10']]});
+ try {
+  for(const row of panel.querySelectorAll('tbody tr')) {
+   assert.match(row.cells[4].textContent,/\(—\)/);
+   assert.match(row.cells[3].textContent,/\(100%\)/);
+  }
+ } finally {dom.window.close();}
+});
