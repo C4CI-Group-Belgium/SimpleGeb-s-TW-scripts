@@ -1,7 +1,7 @@
 # Script Library review notes
 
 ## Candidate
-Combined daily records, version 0.1.0. Source: scripts/combined-records.js.
+Combined daily records, version 0.2.0. Source: scripts/combined-records.js.
 
 ## Function
 Reads the complete native in-a-day scavenging and plunder rankings on the current world, matches player IDs and ranks their sum. Each component is a personal best from potentially different dates. It performs no game actions.
@@ -23,4 +23,4 @@ Original game HTML is private development input and excluded from version contro
 The complete submission guidelines are available inside Beta zz1 and were not accessed in this build.
 
 ## Current loading limits
-The current implementation uses one request at a time, waits 300 ms between requests, aborts an individual request after 20 seconds, and stops after 10,000 pages per category (at most 20,000 ranking requests per run). These are implementation bounds, not team-approved limits. Output shows 100 players per page. Repeated player IDs across pages stop loading rather than presenting an inaccurate ranking.
+The current implementation uses one request at a time, waits 300 ms between requests, aborts an individual request after 20 seconds, and stops after 10,000 pages per category (at most 20,000 ranking requests per run). These are implementation bounds, not team-approved limits. Output defaults to 25 players per page, selectable as 25, 50, 100 or 250. Direct page jumps and output page-size changes operate locally without additional ranking requests. Repeated player IDs across pages stop loading rather than presenting an inaccurate ranking.

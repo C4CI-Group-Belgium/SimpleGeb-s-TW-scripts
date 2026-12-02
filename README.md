@@ -18,6 +18,8 @@ The deliverable is `scripts/combined-records.js`. For an authorized development 
 
 The combined total is a loading-time snapshot, since records can change while pages are loaded. A player absent from a category is assigned zero only after that category has finished loading. Equal totals share a competition rank (1, 1, 3). The table retains each source record’s date.
 
+Your own row and other members of your current tribe use the native game highlighting when current-player information is available.
+
 ### Quickbar installation and use
 
 Use this launcher only in an environment where the Tribal Wars team permits development testing. It does not grant Script Library approval.
@@ -27,18 +29,24 @@ Use this launcher only in an environment where the Tribal Wars team permits deve
 3. Paste the entire single line below into the entry's URL/script field, including `javascript:`, and save it.
 
 ```javascript
-javascript:void(fetch('https://raw.githubusercontent.com/C4CI-Group-Belgium/SimpleGeb-s-TW-scripts/9f0b55b86ce0e792c3a131b3a23b1e73acf90dd9/scripts/combined-records.js').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(code){(0,eval)(code);}).catch(function(e){alert('Script failed to load: '+e.message);}));
+javascript:void(fetch('https://raw.githubusercontent.com/C4CI-Group-Belgium/SimpleGeb-s-TW-scripts/de3ff34e16f8fe988333caeb69d1dd0c347a2f6d/scripts/combined-records.js').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(code){(0,eval)(code);}).catch(function(e){alert('Script failed to load: '+e.message);}));
 ```
 
 4. Open **Rankings → In a day** on the world you want to inspect.
 5. Click **Combined records** in the quickbar, then **Load rankings** in the panel.
-6. Wait for **Complete**. The table shows players in descending combined-total order, with each record's original date. Use **Previous** and **Next** to browse the results.
+6. Wait for **Complete**. The table shows players in descending combined-total order, with each record's original date. Use **Previous** and **Next** to browse the results, or enter a page number and click **Go**. The **Players per page** selector offers 25 (default), 50, 100, or 250; changing it returns to page 1.
 
 **Cancel** stops loading; **Close** removes the panel. Reloading the game also removes it, while the quickbar entry remains available for another run. Loading must finish for both rankings before a combined table appears.
 
-The launcher downloads and executes code from GitHub. It is pinned to commit `9f0b55b86ce0e792c3a131b3a23b1e73acf90dd9`, so later repository edits do not silently change the code it runs. To adopt a later version, replace the saved snippet with that version's published launcher. The launcher is a development convenience, separate from the self-contained Script Library submission.
+The launcher downloads and executes code from GitHub. It is pinned to commit `de3ff34e16f8fe988333caeb69d1dd0c347a2f6d`, so later repository edits do not silently change the code it runs. To adopt a later version, replace the saved snippet with that version's published launcher. The launcher is a development convenience, separate from the self-contained Script Library submission.
 
 If loading fails, check the error message. A GitHub/network error or browser content-security restriction may prevent the launcher from running; do not disable browser security controls. An unavailable category or unsupported game layout stops the script without producing a partial ranking. If your account has no quickbar editor, this installation method is unavailable for that account.
+
+The **Combined total** column appears directly after **Tribe**, before the scavenged and plundered record columns.
+
+### Leader comparisons
+
+The scavenged record and combined total each show a percentage in parentheses beside the value. Each percentage compares that value with the highest value in its own column across the entire loaded ranking, regardless of the displayed page. Tied leaders show **100%**. For example, `750,000 (75%)` means three quarters of that column's leading record. Percentages use up to two decimals; if every value in a column is zero, the percentage is shown as an em dash.
 
 ### Privacy and maintenance
 
@@ -63,4 +71,4 @@ The [official Script Library FAQ](https://support.innogames.com/kb/TribalWars/en
 Submit the readable script and describe its metric, same-origin ranking requests, pagination delay, cancellation and error handling. Approval and live testing are separate steps; this repository does not claim either.
 ## Loading controls
 
-One request runs at a time, with 300 ms between requests and a 20-second timeout per request. A run stops at 10,000 pages per category (at most 20,000 requests), or sooner at the end of each ranking. Cancellation, category mismatches, malformed records, repeated players, pagination gaps and request failures prevent publishing partial results. The table displays 100 players per output page. These limits are implementation choices pending team review.
+One request runs at a time, with 300 ms between requests and a 20-second timeout per request. A run stops at 10,000 pages per category (at most 20,000 requests), or sooner at the end of each ranking. Cancellation, category mismatches, malformed records, repeated players, pagination gaps and request failures prevent publishing partial results. The table defaults to 25 players per output page, with 50, 100 and 250 also available. Page changes use the loaded results and do not request rankings again. These limits are implementation choices pending team review.

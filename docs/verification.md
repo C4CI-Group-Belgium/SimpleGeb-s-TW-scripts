@@ -17,3 +17,9 @@ Saved pages prove the supplied layout only. Other markets are covered by URL por
 
 ## Delivery
 PR #1 targets development. GitHub Actions validation passed on the implementation head ad2fe2c. A final documentation-only commit records completion; its checks are monitored before handoff. The final independent review found no remaining blockers.
+## Version 0.2.0 navigation and identity update
+Native snapshot CSS confirms `tr.lit > .lit-item` for the viewing player and `tr.lit2 > .lit-item` for same-tribe members. The renderer uses current game identity and those classes; cosmetic player-link classes are allowlisted instead of copying HTML.
+
+All 17 tests pass, including native identity styles, absent tribe identity, total-first column order, 25-row default, page-size changes, page jumps and invalid input, no extra navigation requests, global percentages across output pages, ties and all-zero columns. Syntax and whitespace checks pass. An independent reviewer found no actionable blockers. No live game requests were made.
+
+The README launcher is pinned to source commit de3ff34e16f8fe988333caeb69d1dd0c347a2f6d. Previously installed pinned launchers continue to run their old version until replaced.
