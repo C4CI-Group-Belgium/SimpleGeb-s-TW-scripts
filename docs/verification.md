@@ -23,3 +23,9 @@ Native snapshot CSS confirms `tr.lit > .lit-item` for the viewing player and `tr
 All 17 tests pass, including native identity styles, absent tribe identity, total-first column order, 25-row default, page-size changes, page jumps and invalid input, no extra navigation requests, global percentages across output pages, ties and all-zero columns. Syntax and whitespace checks pass. An independent reviewer found no actionable blockers. No live game requests were made.
 
 The README launcher is pinned to source commit de3ff34e16f8fe988333caeb69d1dd0c347a2f6d. Previously installed pinned launchers continue to run their old version until replaced.
+## Version 0.3.0 plunder details and source progress
+All 27 offline tests, syntax and whitespace checks pass. An independent reviewer found no remaining actionable blockers after the final category-before-layout validation fix. Cases cover empty/clamped/ignored-offset discovery, cached pages, unsupported-layout unknown fallback, fatal category/request errors, cancellation, global plunder percentages, village-only exclusions, village record dates and accessible output. UI tests poll readiness instead of assuming fixed network timings.
+
+Private parsing of the new villages-plundered snapshot yielded 25 rows and next offset50 from source offset25. Both earlier snapshots still parse as 25 rows with next offset25. No raw HTML was committed and no live game requests were made.
+
+Source commit30564f2b7c3c00507b8dd4f394a8fd3ec1080e44 is pinned in the updated README launcher. Source totals are established from verifiable ordinal/navigation evidence; unsupported count discovery remains explicitly unknown while native collection continues. Count discovery is bounded to30 probes/category and shares all request controls. The conservative total request limit is30,090 across three categories.

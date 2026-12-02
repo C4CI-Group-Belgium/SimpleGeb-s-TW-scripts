@@ -1,10 +1,10 @@
 # Script Library review notes
 
 ## Candidate
-Combined daily records, version 0.2.0. Source: scripts/combined-records.js.
+Combined daily records, version 0.3.0. Source: scripts/combined-records.js.
 
 ## Function
-Reads the complete native in-a-day scavenging and plunder rankings on the current world, matches player IDs and ranks their sum. Each component is a personal best from potentially different dates. It performs no game actions.
+Reads the complete native in-a-day scavenging and resource-plunder rankings on the current world, matches player IDs and ranks their resource sum. It also reads the villages-plundered ranking for a separate, dated count beside the resource-plunder record. Each component is a personal best from potentially different dates. It performs no game actions.
 
 ## Review questions
 - Confirm that reading multiple ranking pages after one explicit Load click is accepted under the market rules and Beta zz1 submission requirements.
@@ -23,4 +23,4 @@ Original game HTML is private development input and excluded from version contro
 The complete submission guidelines are available inside Beta zz1 and were not accessed in this build.
 
 ## Current loading limits
-The current implementation uses one request at a time, waits 300 ms between requests, aborts an individual request after 20 seconds, and stops after 10,000 pages per category (at most 20,000 ranking requests per run). These are implementation bounds, not team-approved limits. Output defaults to 25 players per page, selectable as 25, 50, 100 or 250. Direct page jumps and output page-size changes operate locally without additional ranking requests. Repeated player IDs across pages stop loading rather than presenting an inaccurate ranking.
+Bounded page-count discovery probes are subject to the same controls as collection requests. Valid discovered pages are reused. Unknown totals are explicitly labeled, and collection follows actual next links even when observed totals change. The current implementation uses one request at a time, waits 300 ms between requests, aborts an individual request after 20 seconds, and stops after 10,000 pages per category (at most 30,090 ranking requests per run, including up to 30 additional discovery requests per category). These are implementation bounds, not team-approved limits. Output defaults to 25 players per page, selectable as 25, 50, 100 or 250. Direct page jumps and output page-size changes operate locally without additional ranking requests. Repeated player IDs across pages stop loading rather than presenting an inaccurate ranking.
