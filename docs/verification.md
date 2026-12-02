@@ -14,3 +14,6 @@ An independent reviewer identified missing response-category validation, which c
 
 ## Limits
 Saved pages prove the supplied layout only. Other markets are covered by URL portability tests, not live layout certification. Complete traversal assumes native offset-link navigation. Records can update during loading and the game can change its markup. Approval and permitted live-test procedure remain with the Tribal Wars team.
+
+## Delivery
+PR #1 targets development. GitHub Actions validation passed on the implementation head ad2fe2c. A final documentation-only commit records completion; its checks are monitored before handoff. The final independent review found no remaining blockers.

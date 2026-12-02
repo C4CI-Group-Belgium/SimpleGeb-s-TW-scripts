@@ -22,4 +22,4 @@ Pagination gaps and repeats; locale number formatting; different player ordering
 ## Task 2: Delivery
 - [x] Document execution, metric, known compatibility limits, and Script Library submission steps in README.md.
 - [x] Independently review implementation and address findings.
-- [ ] Run scoped tests and syntax checks, push task branch, open PR to development and monitor CI.
+- [x] Run scoped tests and syntax checks, push task branch, open PR to development and monitor CI.
