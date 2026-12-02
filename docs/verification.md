@@ -29,3 +29,9 @@ All 27 offline tests, syntax and whitespace checks pass. An independent reviewer
 Private parsing of the new villages-plundered snapshot yielded 25 rows and next offset50 from source offset25. Both earlier snapshots still parse as 25 rows with next offset25. No raw HTML was committed and no live game requests were made.
 
 Source commit30564f2b7c3c00507b8dd4f394a8fd3ec1080e44 is pinned in the updated README launcher. Source totals are established from verifiable ordinal/navigation evidence; unsupported count discovery remains explicitly unknown while native collection continues. Count discovery is bounded to30 probes/category and shares all request controls. The conservative total request limit is30,090 across three categories.
+## Version 0.3.1 pagination discovery hotfix
+The live screenshot reports a pagination gap, but does not identify its source response. All supplied snapshots were already valid; the exact live cause remains unconfirmed. A regression reproduces the same exception when an empty out-of-range count probe retains a forward navigation link.
+
+Only optional probe pagination gaps now fall back to unknown totals. Ordinary collection gaps remain fatal, with category, phase, requested/returned offsets, row count and next offset in the panel message. No account tokens or full HTML are logged. Category, challenge, HTTP, cancellation and invalid-row failures remain outside the fallback. No broad navigation changes were made.
+
+All 29 tests, syntax and whitespace checks pass; independent review found no blockers. The README launcher pins source c761065ca09f05982b76ff5b865e30831cddf09c. Live resolution needs a user retry; if it persists, the new diagnostic message will identify the category and position to inspect.

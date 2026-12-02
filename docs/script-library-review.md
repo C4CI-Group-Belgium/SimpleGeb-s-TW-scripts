@@ -1,7 +1,7 @@
 # Script Library review notes
 
 ## Candidate
-Combined daily records, version 0.3.0. Source: scripts/combined-records.js.
+Combined daily records, version 0.3.1. Source: scripts/combined-records.js.
 
 ## Function
 Reads the complete native in-a-day scavenging and resource-plunder rankings on the current world, matches player IDs and ranks their resource sum. It also reads the villages-plundered ranking for a separate, dated count beside the resource-plunder record. Each component is a personal best from potentially different dates. It performs no game actions.
